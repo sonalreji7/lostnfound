@@ -181,7 +181,7 @@ USE_TZ = True
 # Static files & Media storage
 
 STATIC_URL = '/static/'
-STATIC_ROOT = REPO_ROOT / 'public' / 'static'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 USE_VERCEL_BLOB = bool(os.environ.get("BLOB_READ_WRITE_TOKEN", "").strip())
 VERCEL_BLOB_ACCESS = os.environ.get("VERCEL_BLOB_ACCESS", "public").strip() or "public"

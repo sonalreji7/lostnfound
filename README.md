@@ -10,7 +10,7 @@ A mobile-first Django Lost & Found web app for exhibitions, managed with `uv` an
 - **Environment-aware storage**:
   - Uses **Neon Postgres** when `DATABASE_URL` is set, or **SQLite** locally.
   - Uses **Vercel Blob** (`vercel-blob` sync SDK) when `BLOB_READ_WRITE_TOKEN` is set, or local `media/` otherwise.
-  - Static files are collected to `public/static/` and served via WhiteNoise / Vercel CDN.
+  - Static files are collected to `lostnfound/staticfiles/` and served via WhiteNoise / Vercel CDN.
 
 ## Local Development (`uv`)
 
