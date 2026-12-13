@@ -1,0 +1,67 @@
+{% extends "Items/base.html" %}
+
+{% block title %}Lost and Found{% endblock %}
+
+{% block content %}
+  <header class="tag-header">
+    <h1>Lost and found</h1>
+    <p>Exhibition help desk — search first or report an item.</p>
+  </header>
+
+  <section class="search-box" aria-label="Search items">
+    <form method="get" action="{% url 'search_items' %}">
+      <div class="search-row">
+        <input type="search" name="q" placeholder="Wallet, keys, bottle" aria-label="Search">
+        <button type="submit" class="btn">Search</button>
+      </div>
+      <div class="filter-pills" role="group" aria-label="Filter by item type">
+        <label class="pill">
+          <input type="radio" name="type" value="all" checked>
+          <span>All</span>
+        </label>
+        <label class="pill">
+          <input type="radio" name="type" value="found">
+          <span>Found</span>
+        </label>
+        <label class="pill">
+          <input type="radio" name="type" value="lost">
+          <span>Lost</span>
+        </label>
+      </div>
+    </form>
+  </section>
+
+  <nav class="links" aria-label="Actions">
+    <a class="link-card primary-card" href="{% url 'found_items' %}">
+      <span>
+        I found something
+        <small>Post a photo so the owner can claim it</small>
+      </span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+
+    <a class="link-card" href="{% url 'lost_items' %}">
+      <span>
+        I lost something
+        <small>Describe what you lost and where</small>
+      </span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+
+    <a class="link-card" href="{% url 'found_items_list' %}">
+      <span>
+        See found items
+        <small>Browse items turned in at the exhibition</small>
+      </span>
+      <span class="count-badge">{{ found_count }}</span>
+    </a>
+
+    <a class="link-card" href="{% url 'lost_items_list' %}">
+      <span>
+        See lost items
+        <small>Check if someone is looking for what you found</small>
+      </span>
+      <span class="count-badge">{{ lost_count }}</span>
+    </a>
+  </nav>
+{% endblock %}

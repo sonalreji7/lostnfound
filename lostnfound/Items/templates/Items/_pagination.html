@@ -1,0 +1,17 @@
+{% if page_obj.has_other_pages %}
+  <nav class="pagination" aria-label="Pagination">
+    {% if page_obj.has_previous %}
+      <a class="btn btn-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if item_type and item_type != 'all' %}&amp;type={{ item_type|urlencode }}{% endif %}">Previous</a>
+    {% else %}
+      <span></span>
+    {% endif %}
+
+    <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+      <a class="btn btn-secondary btn-sm" href="?page={{ page_obj.next_page_number }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if item_type and item_type != 'all' %}&amp;type={{ item_type|urlencode }}{% endif %}">Next</a>
+    {% else %}
+      <span></span>
+    {% endif %}
+  </nav>
+{% endif %}

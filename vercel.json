@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python lostnfound/manage.py collectstatic --noinput",
+  "outputDirectory": "public",
+  "functions": {
+    "wsgi.py": {
+      "excludeFiles": "{**/tests.py,**/test_*.py,lostnfound/db.sqlite3,lostnfound/media/**}"
+    }
+  }
+}

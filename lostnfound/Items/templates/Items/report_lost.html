@@ -1,0 +1,27 @@
+{% extends "Items/base.html" %}
+{% load static %}
+
+{% block title %}Report a lost item{% endblock %}
+
+{% block content %}
+  <div class="card-shell">
+    <header class="tag-header">
+      <h1>Report a lost item</h1>
+      <p>Describe it so whoever finds it can recognise it.</p>
+    </header>
+
+    <form id="report-form" class="form-body" method="post" action="{% url 'lost_items' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include "Items/_report_form_fields.html" %}
+      <button type="submit" class="btn btn-block mt-lg" id="submit-btn">Report lost item</button>
+    </form>
+
+    <nav class="footer-nav">
+      <a href="{% url 'main_page' %}">Back to home</a>
+    </nav>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'Items/report.js' %}" defer></script>
+{% endblock %}

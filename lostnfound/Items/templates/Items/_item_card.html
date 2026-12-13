@@ -1,0 +1,46 @@
+<article class="item-card">
+  {% if item.image %}
+    <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
+  {% endif %}
+  <div class="item-head">
+    <h2>{{ item.name }}</h2>
+    <span class="badge {% if item.item_type == 'found' %}badge-found{% else %}badge-lost{% endif %}">
+      {{ item.get_item_type_display }}
+    </span>
+  </div>
+
+  <p class="item-meta">
+    {% if item.seen_at %}{{ item.get_item_type_display }} on {{ item.seen_at|date:"d M Y" }}{% endif %}
+    {% if item.seen_at and item.location %} · {% endif %}
+    {% if item.location %}{{ item.location }}{% endif %}
+  </p>
+
+  <p>{{ item.description }}</p>
+
+  {% if item.status %}
+    <p><strong>Current status:</strong> {{ item.get_status_display }}</p>
+  {% endif %}
+
+  {% if item.mobile_number %}
+    <details>
+      <summary>Show contact</summary>
+      <a href="tel:{{ item.mobile_number }}">{{ item.mobile_number }}</a>
+    </details>
+  {% endif %}
+
+  <small>Posted {{ item.timestamp|timesince }} ago</small>
+
+  {% if user.is_staff %}
+    <div class="staff-bar">
+      <a class="btn btn-secondary btn-sm" href="{% url 'item_edit' item.pk %}?next={{ request.get_full_path|urlencode }}">Edit</a>
+      <form method="post" action="{% url 'item_toggle_returned' item.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn btn-secondary btn-sm">
+          {% if item.returned %}Mark active{% else %}Mark returned{% endif %}
+        </button>
+      </form>
+      <a class="btn btn-danger btn-sm" href="{% url 'item_delete' item.pk %}?next={{ request.get_full_path|urlencode }}">Delete</a>
+    </div>
+  {% endif %}
+</article>

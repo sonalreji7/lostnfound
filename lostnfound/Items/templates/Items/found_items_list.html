@@ -1,0 +1,27 @@
+{% extends "Items/base.html" %}
+
+{% block title %}Found items{% endblock %}
+
+{% block content %}
+  <header class="tag-header">
+    <h1>Found items</h1>
+    <p>Items found at the exhibition and waiting for their owners.</p>
+  </header>
+
+  <div class="list-actions">
+    <a class="btn btn-sm" href="{% url 'found_items' %}">+ Report found item</a>
+    <a class="btn btn-secondary btn-sm" href="{% url 'search_items' %}?type=found">Search found</a>
+  </div>
+
+  {% for item in found_items %}
+    {% include "Items/_item_card.html" %}
+  {% empty %}
+    <div class="empty-state">
+      <h2>No found items yet</h2>
+      <p>Found something at the exhibition? Post it here so its owner can spot it.</p>
+      <a class="btn" href="{% url 'found_items' %}">Report a found item</a>
+    </div>
+  {% endfor %}
+
+  {% include "Items/_pagination.html" %}
+{% endblock %}

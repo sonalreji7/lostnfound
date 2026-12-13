@@ -1,0 +1,25 @@
+{% extends "Items/base.html" %}
+
+{% block title %}Delete {{ item.name }}{% endblock %}
+
+{% block content %}
+  <div class="card-shell">
+    <header class="tag-header">
+      <h1>Delete item</h1>
+      <p>This permanently removes the report.</p>
+    </header>
+
+    <div class="form-body">
+      <p>Are you sure you want to delete <strong>{{ item.name }}</strong> ({{ item.get_item_type_display }})?</p>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <button type="submit" class="btn btn-danger btn-block mt-lg">Yes, delete item</button>
+      </form>
+    </div>
+
+    <nav class="footer-nav">
+      <a href="{{ next_url }}">Cancel</a>
+    </nav>
+  </div>
+{% endblock %}

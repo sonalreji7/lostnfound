@@ -1,0 +1,27 @@
+{% extends "Items/base.html" %}
+
+{% block title %}Lost items{% endblock %}
+
+{% block content %}
+  <header class="tag-header">
+    <h1>Lost items</h1>
+    <p>Items visitors are currently looking for.</p>
+  </header>
+
+  <div class="list-actions">
+    <a class="btn btn-sm" href="{% url 'lost_items' %}">+ Report lost item</a>
+    <a class="btn btn-secondary btn-sm" href="{% url 'search_items' %}?type=lost">Search lost</a>
+  </div>
+
+  {% for item in lost_items %}
+    {% include "Items/_item_card.html" %}
+  {% empty %}
+    <div class="empty-state">
+      <h2>No lost items reported</h2>
+      <p>Everything reported as lost has either been returned or none have been submitted yet.</p>
+      <a class="btn" href="{% url 'lost_items' %}">Report a lost item</a>
+    </div>
+  {% endfor %}
+
+  {% include "Items/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Lost and Found{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'Items/style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'main_page' %}">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>Lost &amp; Found</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="{% url 'found_items_list' %}"{% if request.resolver_match.url_name == 'found_items_list' %} aria-current="page"{% endif %}>Found</a>
+      <a href="{% url 'lost_items_list' %}"{% if request.resolver_match.url_name == 'lost_items_list' %} aria-current="page"{% endif %}>Lost</a>
+      <a href="{% url 'search_items' %}"{% if request.resolver_match.url_name == 'search_items' %} aria-current="page"{% endif %}>Search</a>
+      {% if user.is_staff %}
+        <a href="{% url 'admin:Items_item_changelist' %}">Admin</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% if messages %}
+      <ul class="messages" role="status" aria-live="polite">
+        {% for message in messages %}
+          <li class="message{% if 'error' in message.tags %} message-error{% elif 'success' in message.tags %} message-success{% endif %}">
+            {{ message }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

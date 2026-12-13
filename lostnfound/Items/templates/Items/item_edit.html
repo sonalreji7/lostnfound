@@ -1,0 +1,28 @@
+{% extends "Items/base.html" %}
+{% load static %}
+
+{% block title %}Edit {{ item.name }}{% endblock %}
+
+{% block content %}
+  <div class="card-shell">
+    <header class="tag-header">
+      <h1>Edit item</h1>
+      <p>Staff-only update for “{{ item.name }}”.</p>
+    </header>
+
+    <form id="report-form" class="form-body" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next_url }}">
+      {% include "Items/_report_form_fields.html" %}
+      <button type="submit" class="btn btn-block mt-lg" id="submit-btn">Save changes</button>
+    </form>
+
+    <nav class="footer-nav">
+      <a href="{{ next_url }}">Cancel</a>
+    </nav>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'Items/report.js' %}" defer></script>
+{% endblock %}

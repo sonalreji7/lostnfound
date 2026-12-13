@@ -1,0 +1,58 @@
+{% extends "Items/base.html" %}
+
+{% block title %}Search items{% endblock %}
+
+{% block content %}
+  <header class="tag-header">
+    <h1>Search items</h1>
+    <p>Search by item name, description, or location.</p>
+  </header>
+
+  <section class="search-box">
+    <form method="get" action="{% url 'search_items' %}">
+      <div class="search-row">
+        <input type="search" name="q" value="{{ q }}" placeholder="Wallet, keys, bottle" aria-label="Search">
+        <button type="submit" class="btn">Search</button>
+      </div>
+      <div class="filter-pills" role="group" aria-label="Filter by item type">
+        <label class="pill">
+          <input type="radio" name="type" value="all"{% if item_type == 'all' %} checked{% endif %}>
+          <span>All</span>
+        </label>
+        <label class="pill">
+          <input type="radio" name="type" value="found"{% if item_type == 'found' %} checked{% endif %}>
+          <span>Found</span>
+        </label>
+        <label class="pill">
+          <input type="radio" name="type" value="lost"{% if item_type == 'lost' %} checked{% endif %}>
+          <span>Lost</span>
+        </label>
+      </div>
+    </form>
+  </section>
+
+  {% if has_filter %}
+    {% for item in items %}
+      {% include "Items/_item_card.html" %}
+    {% empty %}
+      <div class="empty-state">
+        <h2>No matching items</h2>
+        <p>
+          {% if q %}
+            Nothing matched “{{ q }}”{% if item_type != 'all' %} in {{ item_type }} items{% endif %}. Try a shorter keyword or switch filters.
+          {% else %}
+            No active {{ item_type }} items found.
+          {% endif %}
+        </p>
+        <a class="btn btn-secondary" href="{% url 'search_items' %}">Clear search</a>
+      </div>
+    {% endfor %}
+
+    {% include "Items/_pagination.html" %}
+  {% else %}
+    <div class="empty-state">
+      <h2>Start your search</h2>
+      <p>Enter a keyword like “bottle” or “keys”, or pick Found / Lost above.</p>
+    </div>
+  {% endif %}
+{% endblock %}
