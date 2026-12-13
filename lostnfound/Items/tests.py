@@ -10,6 +10,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
+from vercel.blob import BlobError
 
 from .forms import MAX_IMAGE_BYTES
 from .models import Item
@@ -224,3 +225,45 @@ class VercelBlobStorageTests(TestCase):
 
         storage.delete(saved_name)
         mock_delete.assert_called_once_with(saved_name)
+
+    @patch("Items.storage.blob.put_blob")
+    def test_blob_storage_falls_back_to_private_store(self, mock_put):
+        private_url = "https://store123.private.blob.vercel-storage.com/items/test-xyz.jpg"
+        mock_put.side_effect = [
+            BlobError("Vercel Blob: Cannot use public access on a private store."),
+            SimpleNamespace(url=private_url),
+        ]
+        storage = VercelBlobStorage(access="public")
+        saved_name = storage._save("items/test.jpg", make_test_image("test.jpg"))
+        self.assertEqual(saved_name, private_url)
+        self.assertEqual(storage.access, "private")
+        self.assertTrue(storage.url(saved_name).startswith("/blob/?url="))
+
+    @patch("Items.views.blob.get_blob")
+    def test_blob_media_proxy_streams_item_image_and_blocks_unknown(self, mock_get):
+        private_url = "https://store123.private.blob.vercel-storage.com/items/test-xyz.jpg"
+        Item.objects.create(
+            item_type="lost",
+            name="Backpack",
+            description="Blue backpack",
+            location="Lobby",
+            image=private_url,
+        )
+        mock_get.return_value = SimpleNamespace(
+            body=b"fake-jpeg-bytes",
+            metadata=SimpleNamespace(content_type="image/jpeg"),
+        )
+
+        ok = self.client.get(reverse("blob_media"), {"url": private_url})
+        self.assertEqual(ok.status_code, 200)
+        self.assertEqual(ok.content, b"fake-jpeg-bytes")
+        self.assertEqual(ok["Content-Type"], "image/jpeg")
+
+        bad = self.client.get(reverse("blob_media"), {"url": "https://evil.example.com/x.jpg"})
+        self.assertEqual(bad.status_code, 404)
+
+        unlinked = self.client.get(
+            reverse("blob_media"),
+            {"url": "https://store123.private.blob.vercel-storage.com/items/other.jpg"},
+        )
+        self.assertEqual(unlinked.status_code, 404)

@@ -20,6 +20,7 @@ urlpatterns = [
     path("items/<int:pk>/edit/", views.item_edit, name="item_edit"),
     path("items/<int:pk>/delete/", views.item_delete, name="item_delete"),
     path("items/<int:pk>/toggle-returned/", views.item_toggle_returned, name="item_toggle_returned"),
+    path("blob/", views.blob_media, name="blob_media"),
 ]
 
 if settings.DEBUG and not settings.USE_VERCEL_BLOB:

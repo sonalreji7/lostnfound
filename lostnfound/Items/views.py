@@ -1,11 +1,15 @@
+from urllib.parse import urlparse
+
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
+from vercel.blob import sync as blob
 
 from .forms import FoundItemForm, ItemEditForm, LostItemForm
 from .models import Item
@@ -183,3 +187,29 @@ def item_toggle_returned(request, pk):
     messages.success(request, f"Marked “{item.name}” as {state}.")
     default_list = "lost_items_list" if item.item_type == "lost" else "found_items_list"
     return redirect(_safe_next_url(request, default_list))
+
+
+@require_GET
+def blob_media(request):
+    """Stream private Vercel Blob item photos safely for public board display."""
+    target = request.GET.get("url", "").strip()
+    parsed = urlparse(target)
+    if (
+        parsed.scheme != "https"
+        or not parsed.netloc.endswith(".blob.vercel-storage.com")
+        or not Item.objects.filter(image=target).exists()
+    ):
+        raise Http404("Image not found")
+
+    access = "private" if ".private.blob." in parsed.netloc else "public"
+    try:
+        result = blob.get_blob(target, access=access)
+    except blob.BlobNotFoundError as exc:
+        raise Http404("Image not found") from exc
+
+    response = HttpResponse(
+        result.body,
+        content_type=result.metadata.content_type or "image/jpeg",
+    )
+    response["Cache-Control"] = "public, max-age=86400"
+    return response
